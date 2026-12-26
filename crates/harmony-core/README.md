@@ -6,6 +6,12 @@ harmony-core measures cognitive friction (Φ) and detects when a player enters o
 
 ---
 
+## Install
+
+```bash
+cargo add harmony-core
+```
+
 ## Module index
 
 | Module | Primary export | Description |
@@ -13,7 +19,7 @@ harmony-core measures cognitive friction (Φ) and detects when a player enters o
 | `hurst` | `hurst_exponent(data: &[f64]) -> f64` | Rescaled range (R/S) analysis for long-term memory detection |
 | `entropy` | `action_entropy(intervals: &[f64]) -> f64` | Shannon entropy of inter-action intervals |
 | `cadence` | `cadence_regularity(intervals: &[f64]) -> f64` | Coefficient of variation → regularity score |
-| `phi` | `compute_phi(...) -> f64` | Weighted flow friction (rayon-parallelized) |
+| `phi` | `compute_phi(...) -> f64` | Weighted flow friction; the windowed form uses rayon |
 | `flow_state` | `FlowStateDetector` | Hysteresis state machine: OutOfFlow → DeepFlow |
 | `protector` | `FlowStateProtector` | Imperceptible flow protection with escalation levels |
 
@@ -24,8 +30,9 @@ harmony-core measures cognitive friction (Φ) and detects when a player enters o
 ### Formula
 
 ```
-Φ = w₁ · persistence_friction      // 1 − max(0, H − 0.5) / 0.5
-  + w₂ · entropy_friction          // normalized_entropy(intervals)
+r = min(1, CV)                    // how irregular, from the standard deviation / mean
+Φ = w₁ · persistence_friction      // (1 − max(0, H − 0.5) / 0.5) · r
+  + w₂ · entropy_friction          // normalized_entropy(intervals) · r
   + w₃ · cadence_friction          // 1 − cadence_regularity(intervals)
   + w₄ · idle_penalty              // idle_ratio
 ```
@@ -48,16 +55,20 @@ Each component ∈ [0, 1] where 0 = flow-conducive, 1 = friction. Lower Φ = mor
 
 ```
 H = hurst_exponent(action_intervals)
-persistence_friction = 1 − max(0, H − 0.5) / 0.5
+persistence_friction = (1 − max(0, H − 0.5) / 0.5) · min(1, CV)
 ```
 
-H > 0.5 (trending/persistent) → low friction. H < 0.5 (mean-reverting) → high friction. H = 0.5 (random walk) → 0.5 friction.
+H > 0.5 (trending/persistent) → low friction. H < 0.5 (mean-reverting) → high friction. H = 0.5 (random walk) → full friction before the CV factor.
 
-**Entropy friction:** `normalized_entropy(intervals)` — Shannon entropy of histogram-bucketed intervals, normalized to [0, 1] by dividing by `log₂(num_bins)`.
+**Entropy friction:** `normalized_entropy(intervals)` — Shannon entropy of histogram-bucketed intervals, normalized to [0, 1] by dividing by `log₂(num_bins)`, then multiplied by `min(1, CV)`. Histogram entropy and H ignore how large the variation is; the factor keeps a steady rhythm with tiny jitter from looking like chaos.
 
 **Cadence friction:** `1 − cadence_regularity(intervals)` — inverse of the coefficient of variation regularity score.
 
 **Idle penalty:** Directly proportional to the fraction of time spent idle. Idle intervals are those exceeding 3× the median interval within the window.
+
+### Input that cannot be judged
+
+Φ is 1.0 (maximum friction) for fewer than two intervals, a negative, NaN or infinite interval, all-zero intervals, a non-finite idle ratio, or a negative or non-finite weight.
 
 ### Special case: zero variance
 
@@ -217,16 +228,18 @@ The gap between floor and ceiling prevents rapid engage/disengage cycling.
 
 | Level | Trigger | Action |
 |-------|---------|--------|
-| 1 | Φ < floor (mild flow) | `LockTempo` — freeze BPM adjustments |
-| 2 | Φ < floor × 0.8 | `ReduceAgentActivity` — less chatter |
-| 3 | Φ < floor × 0.6 | `ClearNonUrgent` — defer non-urgent tasks |
+| 1 | protecting, Φ ≥ floor | `LockTempo` — freeze BPM adjustments |
+| 2 | Φ < floor | `ReduceAgentActivity` — less chatter |
+| 3 | Φ < floor × 0.8 | `ClearNonUrgent` — defer non-urgent tasks |
 | 4 | Φ < floor / 2 (deep flow) | `SuppressNotifications` — everything quiet |
+
+`on_phi_update` returns at most one action per call: `LockTempo` when it engages, then the action for a newly reached level. Levels passed over are not returned, so read `active_actions()` for everything in force.
 
 ### State transition table
 
 | Current | Φ Update | Action |
 |---------|----------|--------|
-| Not protecting | Φ < floor | `LockTempo` (engage at appropriate level) |
+| Not protecting | Φ < floor | `LockTempo` (level set from Φ) |
 | Protecting | Φ drops further | Escalate (`ReduceAgentActivity`, etc.) |
 | Protecting | Φ stable within band | `None` (hold — doing nothing well) |
 | Protecting | Φ ≥ ceiling | `Release` (disengage) |
@@ -255,4 +268,4 @@ This principle — *"doing nothing well is safer than doing something clever"* �
 - **Dev dependencies:** `criterion`, `approx`
 - **Unsafe code:** `#![deny(unsafe_code)]`
 - **Clippy:** `#![warn(clippy::all)]`
-- **Tests:** 70 (unit + integration + doctests)
+- **Tests:** run `cargo test -p harmony-core`

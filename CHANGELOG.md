@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### harmony-core 0.2.0
+- A steady rhythm with small jitter now scores as flow; before, it scored far above the threshold.
+- One interval, negative, NaN or infinite input is full friction, not flow.
+- The detector counts consecutive low readings, as its documentation said.
+- `FlowStateProtector::active_actions` lists every action the current level calls for.
+
 ## [0.1.0] — 2026-08-03
 
 ### Added

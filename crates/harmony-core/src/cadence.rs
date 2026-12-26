@@ -36,7 +36,7 @@ pub fn cadence_regularity(intervals: &[f64]) -> f64 {
 
     // Mean.
     let mean: f64 = intervals.iter().sum::<f64>() / n as f64;
-    if mean.abs() < f64::EPSILON {
+    if !mean.is_finite() || mean <= 0.0 || intervals.iter().any(|x| *x < 0.0) {
         return 0.0;
     }
 
@@ -51,6 +51,9 @@ pub fn cadence_regularity(intervals: &[f64]) -> f64 {
     let cv = std / mean;
 
     // Convert CV to regularity: CV=0 → 1.0, CV≥1 → 0.0.
+    if cv.is_nan() {
+        return 0.0;
+    }
     (1.0 - cv).clamp(0.0, 1.0)
 }
 
