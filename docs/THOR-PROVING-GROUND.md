@@ -125,10 +125,12 @@ RAYON_NUM_THREADS=4 cargo run --release -p integration-tests --example thor_prov
 
 | metric | Thor (measured above) | ProArt (TODO) |
 |---|---|---|
-| SWMIDI round-trip | 43,109,772 events/sec | |
-| snap | 11,829,598 snaps/sec | |
-| windowed Φ (4 threads) | 1,103,007 windows/sec | |
-| checksums / invariants | as printed | must match exactly |
+| SWMIDI round-trip | 43,109,772 events/sec | 92,271,226 events/sec |
+| snap | 11,829,598 snaps/sec | 14,844,064 snaps/sec |
+| windowed Φ (4 threads) | 1,103,007 windows/sec | 1,288,598 windows/sec |
+| checksums / invariants | as printed | matched exactly (ALL INVARIANTS HELD) |
 
 The deterministic checksums, counts, and Φ/Hurst values must match
 the Thor run; only the rates should move.
+
+Measured 2026-12-26 on the ProArt (x86-64, RTX 4050 host, CPU side) under fleet load; deterministic counts/checksums matched the Thor run exactly, only rates moved.
