@@ -5,6 +5,8 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+documentation = "https://docs.rs/tensor-midi-core"
+readme = "README.md"
 
 description = "Tensor-MIDI core: sentiment analysis, jazz analysis, 12-pulse grid, conversation capture"
 keywords = ["midi", "tensor-midi", "sentiment", "slackwater"]

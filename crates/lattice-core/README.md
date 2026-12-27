@@ -294,3 +294,38 @@ A rectangular region in lattice coordinates `(a, b)`. Inclusive of both corners.
 - **Unsafe code:** `#![deny(unsafe_code)]`
 - **Clippy:** `#![warn(clippy::all)]`
 - **Tests:** 70 (unit + integration)
+
+## Install
+
+```toml
+[dependencies]
+slackwater-lattice-core = "0.1"
+```
+
+## Example
+
+```rust
+use lattice_core::EisensteinPoint;
+
+fn main() {
+    let p = EisensteinPoint::new(2, -1);
+    println!("point={p:?} norm={}", p.norm());
+}
+```
+
+Run it with `cargo run --example basic`. Full API: <https://docs.rs/slackwater-lattice-core>.
+
+## Limitations
+
+Placement is exact on the A2 lattice; continuous positions must be snapped first and lose sub-cell detail. Region/occupancy helpers are in-memory structures, not a persistent spatial database.
+
+## Slackwater stack
+
+Part of the Slackwater Rust workspace; sibling crates: [slackwater-flux-core](https://crates.io/crates/slackwater-flux-core) · [swmidi](https://crates.io/crates/swmidi) · [tempo-core](https://crates.io/crates/tempo-core) · [slackwater-lattice-core](https://crates.io/crates/slackwater-lattice-core) · [tminus-core](https://crates.io/crates/tminus-core) · [harmony-core](https://crates.io/crates/harmony-core) · [perception-core](https://crates.io/crates/perception-core) · [tensor-midi-core](https://crates.io/crates/tensor-midi-core).
+Handoffs: `swmidi` is the 8-byte wire format, `tempo-core` owns the
+96-PPQ tick clock, `slackwater-flux-core` carries exact coordinates and
+the error mask, and the remaining layers consume those shared types.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

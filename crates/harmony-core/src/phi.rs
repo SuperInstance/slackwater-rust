@@ -101,10 +101,26 @@ impl PhiWeights {
 /// assert!(phi > 0.3, "irregular actions should have high Φ, got {phi}");
 /// ```
 pub fn compute_phi(action_intervals: &[f64], idle_ratio: f64, weights: &PhiWeights) -> f64 {
-    if action_intervals.is_empty() {
-        // No actions = maximum friction (player is stuck or absent).
+    // Anything missing or impossible is full friction, never flow. So is a
+    // single interval, which shows no rhythm.
+    let w = [
+        weights.persistence,
+        weights.entropy,
+        weights.cadence,
+        weights.idle,
+    ];
+    let longest = action_intervals.iter().copied().fold(0.0, f64::max);
+    if action_intervals.len() < 2
+        || action_intervals.iter().any(|x| !x.is_finite() || *x < 0.0)
+        || longest == 0.0
+        || !idle_ratio.is_finite()
+        || w.iter().any(|x| !x.is_finite() || *x < 0.0)
+    {
         return 1.0;
     }
+    // Every signal ignores the unit of time, so scale to avoid overflow.
+    let scaled: Vec<f64> = action_intervals.iter().map(|x| x / longest).collect();
+    let action_intervals = &scaled[..];
 
     // Zero-variance check: perfectly regular intervals = perfect cadence = flow.
     let mean = action_intervals.iter().sum::<f64>() / action_intervals.len() as f64;
@@ -124,10 +140,14 @@ pub fn compute_phi(action_intervals: &[f64], idle_ratio: f64, weights: &PhiWeigh
     } else {
         // Persistence component: hurst > 0.5 means trending (flow).
         let hurst = hurst_exponent(action_intervals);
-        persistence_friction = 1.0 - (hurst - 0.5).max(0.0) / 0.5;
+        // Persistence and entropy ignore how large the variation is, so tiny
+        // jitter would look like chaos. They count in proportion to the
+        // coefficient of variation, up to 1.
+        let irregularity = (variance.sqrt() / mean).min(1.0);
+        persistence_friction = (1.0 - (hurst - 0.5).max(0.0) / 0.5) * irregularity;
 
         // Entropy component: high entropy = high friction.
-        entropy_friction = normalized_entropy(action_intervals);
+        entropy_friction = normalized_entropy(action_intervals) * irregularity;
 
         // Cadence component: irregular cadence = high friction.
         cadence_friction = 1.0 - cadence_regularity(action_intervals);
@@ -141,6 +161,9 @@ pub fn compute_phi(action_intervals: &[f64], idle_ratio: f64, weights: &PhiWeigh
         + weights.cadence * cadence_friction
         + weights.idle * idle_penalty;
 
+    if phi.is_nan() {
+        return 1.0;
+    }
     phi.clamp(0.0, 1.0)
 }
 

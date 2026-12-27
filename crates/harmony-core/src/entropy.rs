@@ -9,8 +9,6 @@
 //!
 //! Flow is characterized by low entropy — the player has found their rhythm.
 
-use std::collections::HashMap;
-
 /// Compute the Shannon entropy of inter-action intervals.
 ///
 /// Uses histogram-based entropy: intervals are bucketed into bins, and the
@@ -35,6 +33,10 @@ pub fn action_entropy(intervals: &[f64]) -> f64 {
     }
 
     // Find range for bucketing.
+    if intervals.iter().any(|x| !x.is_finite()) {
+        return f64::NAN; // not known
+    }
+
     let mut min_val = f64::INFINITY;
     let mut max_val = f64::NEG_INFINITY;
     for &v in intervals {
@@ -57,16 +59,16 @@ pub fn action_entropy(intervals: &[f64]) -> f64 {
     let bin_width = (max_val - min_val) / num_bins as f64;
 
     // Build histogram.
-    let mut counts: HashMap<usize, usize> = HashMap::new();
+    let mut counts = vec![0usize; num_bins];
     for &v in intervals {
         let bin = (((v - min_val) / bin_width) as usize).min(num_bins - 1);
-        *counts.entry(bin).or_insert(0) += 1;
+        counts[bin] += 1;
     }
 
     // Shannon entropy: H = -Σ p(x) * log2(p(x)).
     let n_f = n as f64;
     let mut entropy = 0.0f64;
-    for &count in counts.values() {
+    for &count in &counts {
         if count > 0 {
             let p = count as f64 / n_f;
             entropy -= p * p.log2();

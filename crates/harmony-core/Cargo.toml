@@ -1,11 +1,13 @@
 [package]
 name = "harmony-core"
-version = "0.1.1"
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 description = "High-performance flow state detection and harmonic analysis for multi-agent creative systems"
 repository.workspace = true
+documentation = "https://docs.rs/harmony-core"
+readme = "README.md"
 keywords = ["harmony", "flow-state", "analysis", "multi-agent", "slackwater"]
 categories = ["game-development", "concurrency"]
 

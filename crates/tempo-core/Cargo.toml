@@ -6,6 +6,8 @@ license.workspace = true
 authors.workspace = true
 description = "Beat clock, tempo map, and musical position tracking (96 PPQ, integer-microsecond tempo math)"
 repository.workspace = true
+documentation = "https://docs.rs/tempo-core"
+readme = "README.md"
 
 keywords = ["midi", "tempo", "beat-clock", "slackwater"]
 categories = ["multimedia::audio", "algorithms"]

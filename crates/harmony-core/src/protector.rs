@@ -185,6 +185,21 @@ impl FlowStateProtector {
         }
     }
 
+    /// Every action that the current level calls for. `on_phi_update` returns
+    /// at most one action per call, and none for the levels it passes over, so
+    /// read this after each call to apply them all.
+    pub fn active_actions(&self) -> Vec<ProtectionAction> {
+        [
+            ProtectionAction::LockTempo,
+            ProtectionAction::ReduceAgentActivity,
+            ProtectionAction::ClearNonUrgent,
+            ProtectionAction::SuppressNotifications,
+        ]
+        .into_iter()
+        .take(usize::from(self.escalation))
+        .collect()
+    }
+
     /// Returns true if the protector is currently active.
     pub fn is_protecting(&self) -> bool {
         self.protecting

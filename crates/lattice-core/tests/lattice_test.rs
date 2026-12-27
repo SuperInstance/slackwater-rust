@@ -608,3 +608,12 @@ fn test_eisenstein_serde() {
     let back: EP = serde_json::from_str(&json).unwrap();
     assert_eq!(p, back);
 }
+
+#[test]
+fn extreme_coordinates_do_not_panic() {
+    // Bench-scale / out-of-range inputs saturate instead of overflowing.
+    let p = lattice_core::snap_position(1.0e15, -1.0e15);
+    let _ = p.norm();
+    let q = lattice_core::EisensteinPoint::from_cartesian(f64::MAX, f64::MIN, 1.0);
+    let _ = q.norm();
+}

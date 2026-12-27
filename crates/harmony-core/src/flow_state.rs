@@ -97,6 +97,8 @@ pub struct FlowStateDetector {
     phi_history: Vec<f64>,
     /// Counter for sustained readings at the current level.
     sustained_count: usize,
+    /// Consecutive readings below twice the threshold.
+    near_count: usize,
     /// Maximum history to retain.
     max_history: usize,
 }
@@ -116,6 +118,7 @@ impl FlowStateDetector {
             state: FlowState::OutOfFlow,
             phi_history: Vec::with_capacity(500),
             sustained_count: 0,
+            near_count: 0,
             max_history: 500,
         }
     }
@@ -134,6 +137,7 @@ impl FlowStateDetector {
             state: FlowState::OutOfFlow,
             phi_history: Vec::with_capacity(500),
             sustained_count: 0,
+            near_count: 0,
             max_history: 500,
         }
     }
@@ -150,40 +154,24 @@ impl FlowStateDetector {
         let prev_state = self.state;
 
         match self.state {
-            FlowState::OutOfFlow => {
-                if phi < self.phi_threshold {
-                    self.sustained_count += 1;
-                    if self.sustained_count >= self.min_window {
-                        self.state = FlowState::InFlow;
-                        self.sustained_count = 0;
-                    } else if self.sustained_count >= self.min_window / 3 {
-                        // Start showing approach state.
-                        self.state = FlowState::ApproachingFlow;
-                    }
-                } else if phi < self.phi_threshold * 2.0 {
-                    // Getting closer.
-                    self.sustained_count += 1;
-                    if self.sustained_count >= self.min_window / 2 {
-                        self.state = FlowState::ApproachingFlow;
-                    }
-                } else {
+            FlowState::OutOfFlow | FlowState::ApproachingFlow => {
+                // `sustained_count` counts consecutive readings below the
+                // threshold, `near_count` those below twice the threshold.
+                // NaN is below neither.
+                let low = phi < self.phi_threshold;
+                let near = phi < self.phi_threshold * 2.0;
+                self.sustained_count = if low { self.sustained_count + 1 } else { 0 };
+                self.near_count = if near { self.near_count + 1 } else { 0 };
+                if low && self.sustained_count >= self.min_window {
+                    self.state = FlowState::InFlow;
                     self.sustained_count = 0;
-                }
-            }
-            FlowState::ApproachingFlow => {
-                if phi < self.phi_threshold {
-                    self.sustained_count += 1;
-                    if self.sustained_count >= self.min_window {
-                        self.state = FlowState::InFlow;
-                        self.sustained_count = 0;
-                    }
-                } else if phi < self.phi_threshold * 2.0 {
-                    // Still approaching, not there yet.
-                    // Keep the counter but don't reset.
-                } else {
-                    // Φ went back up.
-                    self.sustained_count = 0;
+                    self.near_count = 0;
+                } else if !near {
                     self.state = FlowState::OutOfFlow;
+                } else if (low && self.sustained_count >= self.min_window / 3)
+                    || self.near_count >= self.min_window / 2
+                {
+                    self.state = FlowState::ApproachingFlow;
                 }
             }
             FlowState::InFlow => {
@@ -288,6 +276,7 @@ impl FlowStateDetector {
         self.state = FlowState::OutOfFlow;
         self.phi_history.clear();
         self.sustained_count = 0;
+        self.near_count = 0;
     }
 }
 

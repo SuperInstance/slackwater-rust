@@ -39,7 +39,7 @@ pub fn hurst_exponent(data: &[f64]) -> f64 {
     let n = data.len();
 
     // Need enough data for meaningful R/S analysis at multiple scales.
-    if n < 8 {
+    if n < 8 || data.iter().any(|x| !x.is_finite()) {
         return 0.5;
     }
 

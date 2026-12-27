@@ -6,6 +6,8 @@ license.workspace = true
 authors.workspace = true
 description = "Foundation crate for the Slackwater game system — flux state management, event routing, and lifecycle orchestration"
 repository.workspace = true
+documentation = "https://docs.rs/slackwater-flux-core"
+readme = "README.md"
 keywords = ["game", "flux", "state-management", "event-routing", "slackwater"]
 categories = ["game-development", "game-engines"]
 

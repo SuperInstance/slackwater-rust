@@ -6,6 +6,8 @@ license.workspace = true
 authors.workspace = true
 description = "High-performance Eisenstein lattice structure for spatial coordination in game worlds"
 repository.workspace = true
+documentation = "https://docs.rs/slackwater-lattice-core"
+readme = "README.md"
 keywords = ["lattice", "eisenstein", "spatial", "grid", "slackwater"]
 categories = ["game-development", "mathematics"]
 

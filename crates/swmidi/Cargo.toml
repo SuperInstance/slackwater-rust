@@ -6,6 +6,8 @@ license.workspace = true
 authors.workspace = true
 description = "Tensor-MIDI binary packing format for 8-byte lossless event encoding"
 repository.workspace = true
+documentation = "https://docs.rs/swmidi"
+readme = "README.md"
 
 keywords = ["midi", "binary-format", "codec", "slackwater"]
 categories = ["encoding", "multimedia::audio"]

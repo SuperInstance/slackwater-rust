@@ -6,6 +6,8 @@ license.workspace = true
 authors.workspace = true
 description = "Prediction and calibration math for anticipatory game state tracking"
 repository.workspace = true
+documentation = "https://docs.rs/tminus-core"
+readme = "README.md"
 
 keywords = ["prediction", "calibration", "slackwater"]
 categories = ["algorithms", "science"]

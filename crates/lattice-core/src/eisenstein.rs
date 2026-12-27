@@ -73,7 +73,10 @@ impl EisensteinPoint {
     pub const fn norm(self) -> i64 {
         let a = self.a as i64;
         let b = self.b as i64;
-        a * a - a * b + b * b
+        // Saturating: extreme coordinates must not overflow-panic in debug.
+        a.saturating_mul(a)
+            .saturating_sub(a.saturating_mul(b))
+            .saturating_add(b.saturating_mul(b))
     }
 
     /// Hexagonal grid distance (number of steps) between two lattice points.
@@ -154,8 +157,8 @@ impl EisensteinPoint {
         for db in -1..=1 {
             for da in -1..=1 {
                 let candidate = Self {
-                    a: a_floor + da,
-                    b: b_floor + db,
+                    a: a_floor.saturating_add(da),
+                    b: b_floor.saturating_add(db),
                 };
                 let (cx, cy) = candidate.to_cartesian(scale);
                 let dist = (cx - x) * (cx - x) + (cy - y) * (cy - y);

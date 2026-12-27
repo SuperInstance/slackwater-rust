@@ -191,3 +191,10 @@ invariants, windowed Phi): see
 [`docs/THOR-PROVING-GROUND.md`](docs/THOR-PROVING-GROUND.md).
 Reproduce with
 `RAYON_NUM_THREADS=4 cargo run --release -p integration-tests --example thor_proving_ground`.
+
+## Crates on crates.io
+
+[slackwater-flux-core](https://crates.io/crates/slackwater-flux-core) · [swmidi](https://crates.io/crates/swmidi) · [tempo-core](https://crates.io/crates/tempo-core) · [slackwater-lattice-core](https://crates.io/crates/slackwater-lattice-core) · [tminus-core](https://crates.io/crates/tminus-core) · [harmony-core](https://crates.io/crates/harmony-core) · [perception-core](https://crates.io/crates/perception-core) · [tensor-midi-core](https://crates.io/crates/tensor-midi-core)
+
+Each crate README carries its install snippet, a runnable
+`examples/basic.rs`, and its limitations.
