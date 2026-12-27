@@ -7,10 +7,12 @@ authors.workspace = true
 repository.workspace = true
 
 description = "Tensor-MIDI core: sentiment analysis, jazz analysis, 12-pulse grid, conversation capture"
+keywords = ["midi", "tensor-midi", "sentiment", "slackwater"]
+categories = ["multimedia::audio", "algorithms"]
 
 [dependencies]
-swmidi = { path = "../swmidi" }
-tempo-core = { path = "../tempo-core" }
+swmidi = { version = "0.1.0", path = "../swmidi" }
+tempo-core = { version = "0.1.0", path = "../tempo-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

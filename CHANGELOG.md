@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Publish readiness (2026-12-26): `flux-core`/`lattice-core` package
+  names were taken on crates.io by other projects; renamed to
+  `slackwater-flux-core` / `slackwater-lattice-core` (lib target names
+  unchanged). `harmony-core` bumped to 0.1.1 (0.1.0 published
+  2026-08-03). `tensor-midi-core` path dependencies now carry versions.
+  Per-crate README/LICENSE and keywords/categories completed.
+- Thor proving-ground experiment
+  (`crates/integration-tests/examples/thor_proving_ground.rs`) and
+  measured results in `docs/THOR-PROVING-GROUND.md`.
+
+
 ## [0.1.0] — 2026-08-03
 
 ### Added

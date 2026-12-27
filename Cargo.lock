@@ -182,15 +182,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e5e8f6c15a24b9a3ee5efec809ccd006d3b30e8b3bb63c39af737c7f87daa1d"
 
 [[package]]
-name = "flux-core"
-version = "0.1.0"
-dependencies = [
- "criterion",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "futures-core"
 version = "0.3.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -227,7 +218,7 @@ dependencies = [
 
 [[package]]
 name = "harmony-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "approx",
  "criterion",
@@ -245,10 +236,10 @@ checksum = "fc0fef456e4baa96da950455cd02c081ca953b141298e41db3fc7e36b1da849c"
 name = "integration-tests"
 version = "0.1.0"
 dependencies = [
- "flux-core",
  "harmony-core",
- "lattice-core",
  "perception-core",
+ "slackwater-flux-core",
+ "slackwater-lattice-core",
  "swmidi",
  "tempo-core",
  "tminus-core",
@@ -289,16 +280,6 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "lattice-core"
-version = "0.1.0"
-dependencies = [
- "approx",
- "criterion",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -505,6 +486,25 @@ name = "slab"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
+
+[[package]]
+name = "slackwater-flux-core"
+version = "0.1.0"
+dependencies = [
+ "criterion",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "slackwater-lattice-core"
+version = "0.1.0"
+dependencies = [
+ "approx",
+ "criterion",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "swmidi"

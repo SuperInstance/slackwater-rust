@@ -1,14 +1,17 @@
 [package]
-name = "lattice-core"
+name = "slackwater-lattice-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 description = "High-performance Eisenstein lattice structure for spatial coordination in game worlds"
 repository.workspace = true
-homepage = "https://github.com/SuperInstance/slackwater-rust"
 keywords = ["lattice", "eisenstein", "spatial", "grid", "slackwater"]
 categories = ["game-development", "mathematics"]
+
+[lib]
+name = "lattice_core"
+path = "src/lib.rs"
 
 [dependencies]
 serde = { workspace = true }

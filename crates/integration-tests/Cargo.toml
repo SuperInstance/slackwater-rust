@@ -7,10 +7,10 @@ authors.workspace = true
 publish = false
 
 [dependencies]
-flux-core = { path = "../flux-core" }
+flux-core = { package = "slackwater-flux-core", path = "../flux-core" }
 swmidi = { path = "../swmidi" }
 tempo-core = { path = "../tempo-core" }
-lattice-core = { path = "../lattice-core" }
+lattice-core = { package = "slackwater-lattice-core", path = "../lattice-core" }
 tminus-core = { path = "../tminus-core" }
 harmony-core = { path = "../harmony-core" }
 perception-core = { path = "../perception-core" }

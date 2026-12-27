@@ -175,3 +175,19 @@ MIT. See workspace `Cargo.toml`.
 ## Repository
 
 [github.com/SuperInstance/slackwater-rust](https://github.com/SuperInstance/slackwater-rust)
+
+
+## Crates.io names and proving ground
+
+`flux-core` and `lattice-core` were already taken on crates.io by other
+projects, so those two crates publish as **`slackwater-flux-core`** and
+**`slackwater-lattice-core`** (their library target names remain
+`flux_core` / `lattice_core`, so imports are unchanged).
+`harmony-core` 0.1.0 was published 2026-08-03; the workspace now carries
+harmony-core 0.1.1.
+
+Measured at scale on a Jetson AGX Thor (SWMIDI round-trip, lattice
+invariants, windowed Phi): see
+[`docs/THOR-PROVING-GROUND.md`](docs/THOR-PROVING-GROUND.md).
+Reproduce with
+`RAYON_NUM_THREADS=4 cargo run --release -p integration-tests --example thor_proving_ground`.

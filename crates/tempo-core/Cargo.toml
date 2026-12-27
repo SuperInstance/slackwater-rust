@@ -4,8 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "Beat clock, tempo map, and musical position tracking with PyO3 bindings"
+description = "Beat clock, tempo map, and musical position tracking (96 PPQ, integer-microsecond tempo math)"
 repository.workspace = true
+
+keywords = ["midi", "tempo", "beat-clock", "slackwater"]
+categories = ["multimedia::audio", "algorithms"]
 
 [dependencies]
 serde = { workspace = true }

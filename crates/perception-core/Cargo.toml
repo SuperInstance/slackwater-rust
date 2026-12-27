@@ -7,5 +7,8 @@ authors.workspace = true
 description = "Multi-track MIDI encoding and convergence detection for fleet-level perception"
 repository.workspace = true
 
+keywords = ["midi", "convergence", "perception", "slackwater"]
+categories = ["multimedia::audio", "algorithms"]
+
 [dependencies]
 serde = { workspace = true }
