@@ -14,7 +14,6 @@ categories = ["multimedia::audio", "algorithms"]
 swmidi = { version = "0.1.0", path = "../swmidi" }
 tempo-core = { version = "0.1.0", path = "../tempo-core" }
 serde = { workspace = true }
-serde_json = { workspace = true }
 
 [dev-dependencies]
 
